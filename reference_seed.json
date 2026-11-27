@@ -974,7 +974,29 @@
         "Пистолеты (Лаз)",
         "Чистая Вера"
       ],
-      "gear": "—"
+      "gear": "Дубинка или Цеп или Посох; Лаз-пистолет и батарея; Нагрудник-карапакс и Ячеистый Капюшон или Латы; Ожерелье с Аквилой; Чётки Экклезиастикус (религиозный символ); Облачение (Одежды Хорошего Качества); 4 свечи; Писчий Набор; Копия «Правила Сороритас»; Кольцо Дозволения (считается талисманом).",
+      "gearMap": {
+        "Лаз-пистолет и батарея": [
+          {"name":"Лаз-пистолет"},
+          {"name":"Батарея (пистолетная)"}
+        ],
+        "Нагрудник-карапакс и Ячеистый Капюшон": [
+          {"name":"Нагрудник-карапакс"},
+          {"name":"Ячеистый Капюшон"}
+        ],
+        "Чётки Экклезиастикус (религиозный символ)": [
+          {"name":"Чётки Экклезиастикус","note":"Религиозный символ"}
+        ],
+        "4 свечи": [
+          {"name":"Свечи","qty":4}
+        ],
+        "Копия «Правила Сороритас»": [
+          {"name":"Копия «Правила Сороритас»"}
+        ],
+        "Кольцо Дозволения (считается талисманом)": [
+          {"name":"Кольцо Дозволения","note":"Считается талисманом"}
+        ]
+      }
     }
   ],
   "common_skills": [
@@ -11713,6 +11735,113 @@
       "unit": null,
       "restriction": null,
       "priceLabel": "Различная"
+    },
+    {
+      "id": "career-gear-sororitas-carapace-breastplate",
+      "name": "Нагрудник-карапакс",
+      "category": "armor",
+      "kind": "armor",
+      "type": "Броня",
+      "market": "general",
+      "availability": "Редкая",
+      "price": 600,
+      "priceRaw": "600",
+      "weight": "7кг",
+      "stats": "Зоны Защиты: Торс · Бр: 6",
+      "sourcePage": 245,
+      "availabilityRaw": "Редкая",
+      "unit": null,
+      "restriction": null
+    },
+    {
+      "id": "career-gear-sororitas-aquila-necklace",
+      "name": "Ожерелье с Аквилой",
+      "category": "gear",
+      "kind": "gear",
+      "type": "Одежда и личные принадлежности",
+      "market": "general",
+      "availability": "Индивидуальная",
+      "price": null,
+      "priceRaw": "Не указана",
+      "weight": "—",
+      "stats": "Стартовое имущество Адепты Сороритас",
+      "sourcePage": 122,
+      "availabilityRaw": "Индивидуальная",
+      "unit": null,
+      "restriction": null,
+      "priceLabel": "Не указана"
+    },
+    {
+      "id": "career-gear-sororitas-ecclesiarchal-beads",
+      "name": "Чётки Экклезиастикус",
+      "category": "gear",
+      "kind": "gear",
+      "type": "Религиозный символ",
+      "market": "general",
+      "availability": "Индивидуальная",
+      "price": null,
+      "priceRaw": "Не указана",
+      "weight": "—",
+      "stats": "Религиозный символ",
+      "sourcePage": 122,
+      "availabilityRaw": "Индивидуальная",
+      "unit": null,
+      "restriction": null,
+      "priceLabel": "Не указана"
+    },
+    {
+      "id": "career-gear-sororitas-good-vestments",
+      "name": "Облачение (Одежды Хорошего Качества)",
+      "category": "gear",
+      "kind": "gear",
+      "type": "Одежда и личные принадлежности",
+      "market": "general",
+      "availability": "Индивидуальная",
+      "price": null,
+      "priceRaw": "Не указана",
+      "weight": "—",
+      "stats": "Качество: Хорошее",
+      "sourcePage": 122,
+      "availabilityRaw": "Индивидуальная",
+      "unit": null,
+      "restriction": null,
+      "priceLabel": "Не указана"
+    },
+    {
+      "id": "career-gear-sororitas-rulebook",
+      "name": "Копия «Правила Сороритас»",
+      "category": "gear",
+      "kind": "gear",
+      "type": "Книга",
+      "market": "general",
+      "availability": "Индивидуальная",
+      "price": null,
+      "priceRaw": "Не указана",
+      "weight": "—",
+      "stats": "Стартовое имущество Адепты Сороритас",
+      "sourcePage": 122,
+      "availabilityRaw": "Индивидуальная",
+      "unit": null,
+      "restriction": null,
+      "priceLabel": "Не указана"
+    },
+    {
+      "id": "career-gear-sororitas-permission-ring",
+      "name": "Кольцо Дозволения",
+      "category": "gear",
+      "kind": "gear",
+      "type": "Одежда и личные принадлежности",
+      "market": "general",
+      "availability": "Индивидуальная",
+      "price": null,
+      "priceRaw": "Не указана",
+      "weight": "—",
+      "stats": "Считается талисманом",
+      "sourcePage": 122,
+      "availabilityRaw": "Индивидуальная",
+      "unit": null,
+      "restriction": null,
+      "priceLabel": "Не указана"
     }
   ],
   "career_advancements":   [
