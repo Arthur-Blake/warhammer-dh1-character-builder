@@ -585,10 +585,20 @@ const rollWealth = () => {
   let value = formula ? +formula[1] : +career.wealth;
   if (formula) for (let i = 0; i < +formula[2]; i++) value += die(+formula[3]);
   const bio = curBio();
-  if (bio && bio.wealthMul) value = Math.floor(value * bio.wealthMul);
+  const modifiers = [];
+  if (bio && bio.wealthMul) {
+    value = Math.floor(value * bio.wealthMul);
+    modifiers.push(`биография ×${bio.wealthMul}`);
+  }
+  const world = curWorld();
+  const worldWealthMultiplier = Number(world?.startingWealthMultiplier) || 1;
+  if (worldWealthMultiplier !== 1) {
+    value = Math.floor(value * worldWealthMultiplier);
+    modifiers.push(`${world.name} ×${worldWealthMultiplier}`);
+  }
   $("#wealth-input").value = value;
   sheetDirty = true; recalc(); flashSave();
-  flash(`богатство: ${career.wealth}${bio?.wealthMul ? ` ×${bio.wealthMul}` : ""} = ${value} тронов`);
+  flash(`богатство: ${career.wealth}${modifiers.length ? ` · ${modifiers.join(" · ")}` : ""} = ${value} тронов`);
 };
 const rollSanction = () => {
   const d100 = (d10() - 1) * 10 + d10();
@@ -660,6 +670,7 @@ function collect() {
 
 function apply(data) {
   data = stripRetiredFields(data || {});
+  if (data.gender !== "m" && data.gender !== "f") data.gender = data.career === "sor" ? "f" : "m";
   $("#talents-tbody").dataset.toughBodyCount = String(Math.max(0, num(data.__toughBodyCount)));
   arsenalCart.clear();
   if (data.__statModSigned !== "1") {
@@ -1589,7 +1600,7 @@ function renderCareerPreview() {
   const selections = currentCareerSelections(pack);
   const heading = document.createElement("div");
   heading.className = "career-preview-heading";
-  const title = document.createElement("b"); title.textContent = `Стартовый набор · ${career.name}`;
+  const title = document.createElement("b"); title.textContent = `Стартовый набор · ${career.name}${career.sourcePage ? ` · стр. ${career.sourcePage}` : ""}`;
   const missingGear = pack.gear.flatMap((options, index) => {
     const option = options[selections.gear[index] || 0];
     return option && resolveCareerGearOption(career, option).some(entry => !entry.item) ? [option] : [];
@@ -1599,6 +1610,22 @@ function renderCareerPreview() {
     ? `Не найдено в арсенале и не добавлено: ${missingGear.join("; ")}`
     : "Добавлен в лист. Варианты можно изменить здесь.";
   heading.append(title, hint); root.appendChild(heading);
+
+  const featureNotes = [...(career.worlds?.length
+    ? [`Допустимые Родные Миры: ${career.worlds.map(id => WORLDS.find(world => world.id === id)?.name || id).join(", ")}${career.worldsSourcePage ? ` (стр. ${career.worldsSourcePage})` : ""}.`]
+    : []), ...(career.features || [])];
+  if (featureNotes.length) {
+    const section = document.createElement("section");
+    section.className = "career-preview-section career-preview-features";
+    const sectionTitle = document.createElement("h3"); sectionTitle.textContent = "Профессия и особенности";
+    section.appendChild(sectionTitle);
+    for (const note of featureNotes) {
+      const item = document.createElement("p"); item.className = "career-preview-feature";
+      item.textContent = note;
+      section.appendChild(item);
+    }
+    root.appendChild(section);
+  }
 
   const labels = { gear: "Снаряжение", talents: "Таланты", skills: "Навыки" };
   for (const kind of ["gear", "talents", "skills"]) {
@@ -1825,6 +1852,7 @@ function addBioRows(id, skipExisting = false) {
 
 function onCareerChange() {
   const careerId = $("#sel-career").value;
+  if (careerId === "sor") $("#profile-gender").value = "f";
   const oldBioId = $("#sel-bio").value;
   const oldBio = oldBioId ? BIOGRAPHIES.find(b => b.id === oldBioId) : null;
 
@@ -2007,6 +2035,12 @@ function renderProfile() {
   const career = CAREERS.find(x => x.id === value("career"));
   const world = WORLDS.find(x => x.id === value("world"));
   const bio = curBio();
+  const female = value("gender") === "f";
+  const silhouette = $("#character-silhouette");
+  if (silhouette) {
+    silhouette.src = female ? "1139367c-f213-433e-85d5-cb155c13bbe6.png" : "08cc26d2-8e3e-4b97-9652-c67c43a9fcd6.png";
+    silhouette.alt = female ? "Женский силуэт в броне" : "Мужской силуэт в плаще и броне";
+  }
   $("#char-name").textContent = value("name") || "Безымянный аколит";
   $("#char-rank").textContent = value("rank") || career?.rank || "—";
   $("#char-age").textContent = value("age") ? `${value("age")} стандартных лет` : "—";
@@ -2617,7 +2651,7 @@ function rollMaxState() {
 }
 
 function openProfileEdit() {
-  profileEditorSnapshot = Object.fromEntries(["name", "rank", "age", "status"].map(key => [key, $(`[data-key="${key}"]`).value]));
+  profileEditorSnapshot = Object.fromEntries(["name", "gender", "rank", "age", "status"].map(key => [key, $(`[data-key="${key}"]`).value]));
   $("#profile-editor").hidden = false;
   $("#profile-name").focus();
 }
@@ -2870,6 +2904,7 @@ async function init() {
   $("#btn-profile-edit").addEventListener("click", openProfileEdit);
   $("#btn-profile-cancel").addEventListener("click", cancelProfileEdit);
   $("#btn-profile-save").addEventListener("click", saveProfile);
+  $("#profile-gender").addEventListener("change", renderProfile);
   $("#profile-rank").addEventListener("change", () => { refreshAdvancementSelectors(); sheetDirty = true; recalc(); flashSave(); });
   for (const key of Object.keys(NOTE_BLOCKS)) {
     $(`[data-note-edit="${key}"]`).addEventListener("click", () => openNoteEditor(key));
