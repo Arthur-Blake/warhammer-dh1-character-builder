@@ -317,7 +317,8 @@ function addSkillRow(name = "", lvl = "untrained", src = "manual", selectedChoic
 
   if (name) sel.value = name;
   if (selectedChoiceKey) {
-    const selectedOption = Array.from(sel.options).find(option => option.dataset.choiceKey === selectedChoiceKey);
+    const selectedOption = Array.from(sel.options).find(option =>
+      option.dataset.choiceKey === selectedChoiceKey && option.dataset.skillName === name);
     if (selectedOption) selectedOption.selected = true;
   }
   lvlSel.value = lvl;
@@ -2848,8 +2849,15 @@ async function init() {
     const name = selectedOption?.dataset.skillName || "";
     if (!name) { $("#skill-message").textContent = "Сначала выбери навык."; return; }
     if (!chargeAdvancementXP(selectedOption, $("#skill-message"))) return;
-    addSkillRow(name, selectedOption.dataset.level || $("#skill-add-level").value,
-      "manual", selectedOption.dataset.choiceKey, selectedOption.dataset.cost);
+    const xpSpentBefore = $("input[data-key=xpSpent]").value;
+    try {
+      addSkillRow(name, selectedOption.dataset.level || $("#skill-add-level").value,
+        "manual", selectedOption.dataset.choiceKey, selectedOption.dataset.cost);
+    } catch (error) {
+      $("input[data-key=xpSpent]").value = xpSpentBefore;
+      $("#skill-message").textContent = "Не удалось добавить навык, ОО возвращены.";
+      throw error;
+    }
     event.currentTarget.reset(); $("#skill-message").textContent = "";
     sheetDirty = true; recalc(); flashSave();
   });
