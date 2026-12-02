@@ -278,15 +278,6 @@
   .note-head{margin-bottom:1mm}
   .note-head h2{color:#111!important;font-size:9pt}
   .note,.note-clamp,.note-clamp.expanded{display:block!important;max-height:none!important;min-height:0!important;overflow:visible!important;-webkit-line-clamp:unset!important;-webkit-box-orient:initial!important;color:#222!important;font:8pt/1.35 Georgia,"Times New Roman",serif!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important}
-  #generated-hint{margin:0 0 3mm!important;padding:2.5mm!important;border:1px solid #aaa!important;background:#fff!important}
-  #generated-hint .hint-head{margin:0}
-  #generated-hint .hint-head h2{color:#111!important;font-size:9pt}
-  #generated-hint .hint-head .kicker{color:#555!important}
-  #generated-hint .brief-grid{gap:1.5mm;margin-top:1.5mm}
-  #generated-hint .brief-section{padding:1.5mm;border-color:#bbb;background:#fff!important;break-inside:avoid}
-  #generated-hint .brief-section h3{padding-bottom:.5mm;border-color:#aaa;color:#333!important;font-size:7.5pt}
-  #generated-hint .brief-section p,#generated-hint .brief-section ul{color:#333!important;font-size:7pt}
-  #generated-hint .brief-empty{display:none!important}
   .footer{margin:0;padding:1mm 0 0;border-top:1px solid #aaa;color:#555!important;font-size:6.5pt;text-align:right}
   .character-core,.secondary-grid,.bottom,.hint-card{break-inside:auto!important}
   #app-shell,.layout,.layout>.main,.character-core,.dashboard-grid,#skill-section-row,.secondary-grid,.field-kit-columns,.bottom{min-width:0!important;max-width:100%!important}
@@ -297,6 +288,14 @@
 }
 .profile-edit-fields select{min-width:0;width:100%;padding:7px 8px;border:1px solid #51432e;border-radius:2px;background:#141310;color:#eee2c9;font:12px var(--sans)}
 .profile-edit-fields select:focus{outline:2px solid #d2b16d;outline-offset:2px}
+.custom-add-panel{margin-top:12px;padding-top:10px;border-top:1px solid #393229;color:#d7cdb8;font-size:11px}
+.custom-add-panel>summary{color:#d6bd80;cursor:pointer;list-style:none}
+.custom-add-panel>summary::-webkit-details-marker{display:none}
+@media print{.custom-add-panel{display:none!important}}
+.skill-add-form.custom-add-form{grid-template-columns:repeat(3,minmax(0,1fr));align-items:end}
+.custom-add-form small,.custom-add-form [role="status"]{grid-column:1/-1;color:#9e927c;font-size:10px}
+.custom-add-form input,.custom-add-form select{min-width:0}
+@media(max-width:680px){.skill-add-form.custom-add-form{grid-template-columns:1fr 1fr}.custom-add-form button,.custom-add-form small,.custom-add-form [role="status"]{grid-column:1/-1}}
 .field-kit-columns{grid-template-columns:350px minmax(0,1fr)}.armor-card{padding:0;border:0;border-radius:0;background:transparent}.armor-figure{width:min(100%,350px);margin:0}
 @media(max-width:1000px){.field-kit-columns{grid-template-columns:1fr}}
 

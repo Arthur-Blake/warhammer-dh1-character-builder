@@ -26,11 +26,13 @@ let SKILL_TEXTS = {};
 let SKILLS = [];
 let SKILLS_BY_NAME = new Map();
 let SKILL_TEMPLATES_BY_NAME = new Map();
+let customSkills = [];
 let BIOGRAPHIES = [];
 let TALENTS = [];
 let SANCTIONS = {};
 let CARRY_TABLE = [];
 let TALENT_EFFECTS = {};
+let customTalents = [];
 let ARMORY_CATALOG = [];
 
 /* ---------- серверное хранилище ---------- */
@@ -38,8 +40,10 @@ const API_PREFIX = "/api";
 const LS_ID_KEY = "dh1e-current-id-v1";     // id текущего персонажа
 const LS_SHEET_KEY = "dh1e-sheet-v1";       // старое локальное сохранение (миграция)
 const LS_MIGRATED_KEY = "dh1e-sheet-migrated-v1";
+const LS_HINTS_KEY = "dh1e-hint-visibility-v1";
 let authUser = null;
 const activeCharStorageKey = () => `${LS_ID_KEY}:${authUser.id}`;
+const hintPreferencesStorageKey = () => `${LS_HINTS_KEY}:${authUser.id}`;
 let currentCharId = null;                   // id персонажа в SQLite
 let isApplying = false;                     // guard: не сохранять во время apply()
 let sheetDirty = false;                     // пользователь менял лист
@@ -305,12 +309,18 @@ function addSkillRow(name = "", lvl = "untrained", src = "manual", selectedChoic
   delTd.innerHTML = `<button type="button">✕</button>`;
   delTd.querySelector("button").disabled = src === "common";
   delTd.querySelector("button").onclick = () => {
+    const removedName = sel.value;
     const xpCost = Math.max(0, num(tr.dataset.xpCost));
     if (xpCost) {
       const xpSpent = num($("input[data-key=xpSpent]").value);
       $("input[data-key=xpSpent]").value = String(Math.max(0, xpSpent - xpCost));
     }
-    tr.remove(); sheetDirty = true; flashSave(); recalc();
+    tr.remove();
+    if (customSkills.some(item => item.name === removedName) &&
+        !Array.from(tb.rows).some(row => row.querySelector(".sk-name")?.value === removedName))
+      customSkills = customSkills.filter(item => item.name !== removedName);
+    refreshSkillSelectors();
+    sheetDirty = true; flashSave(); recalc();
   };
   tr.append(nameTd, charTd, lvlTd, goalTd, delTd);
   tb.appendChild(tr);
@@ -417,12 +427,17 @@ function addTalentRow(name = "", note, src = "manual", xpCost = 0) {
   const del = document.createElement("button"); del.type = "button"; del.className = "skill-delete"; del.textContent = "×";
   del.setAttribute("aria-label", "Удалить талант");
   del.onclick = () => {
+    const removedName = sel.value;
     const cost = Math.max(0, num(tr.dataset.xpCost));
     if (cost) {
       const xpSpent = num($("input[data-key=xpSpent]").value);
       $("input[data-key=xpSpent]").value = String(Math.max(0, xpSpent - cost));
     }
-    tr.remove(); sheetDirty = true; flashSave(); refreshAdvancementSelectors(); recalc();
+    tr.remove();
+    if (customTalents.some(item => item.name === removedName) &&
+        !Array.from(tb.rows).some(row => row.querySelector(".talent-name")?.value === removedName))
+      customTalents = customTalents.filter(item => item.name !== removedName);
+    sheetDirty = true; flashSave(); refreshAdvancementSelectors(); recalc();
   };
   deleteCell.appendChild(del);
   tr.append(nameCell, noteCell, deleteCell);
@@ -658,6 +673,8 @@ function collect() {
       tr.dataset.src || "manual", tr.dataset.xpCost || "0"]);
   data.__talents = packRows($("#talents-tbody"),
     tr => [tr.querySelector(".talent-name").value, tr.querySelector(".talent-note").value, tr.dataset.src || "manual", tr.dataset.xpCost || "0"]);
+  data.__customSkills = JSON.stringify(customSkills);
+  data.__customTalents = JSON.stringify(customTalents);
   data.__toughBodyCount = $("#talents-tbody").dataset.toughBodyCount || "0";
   data.bioId = $("#sel-bio").value;
   data.__weapons = packRows($("#weapons-tbody"),
@@ -671,6 +688,29 @@ function collect() {
 
 function apply(data) {
   data = stripRetiredFields(data || {});
+  const parseCustom = value => {
+    try { return Array.isArray(value) ? value : JSON.parse(value || "[]"); }
+    catch { return []; }
+  };
+  const skillNames = new Set(SKILLS.map(item => item.name.toLocaleLowerCase("ru")));
+  customSkills = parseCustom(data.__customSkills).filter(item => item && typeof item.name === "string")
+    .map(item => ({ name: item.name.trim().slice(0, 80), type: item.type === "b" ? "b" : "a",
+      char: CHARS.some(char => char.key === item.char) ? item.char : "int" }))
+    .filter(item => {
+      const key = item.name.toLocaleLowerCase("ru");
+      if (!key || skillNames.has(key)) return false;
+      skillNames.add(key);
+      return true;
+    });
+  const talentNames = new Set(TALENTS.map(name => name.toLocaleLowerCase("ru")));
+  customTalents = parseCustom(data.__customTalents).filter(item => item && typeof item.name === "string")
+    .map(item => ({ name: item.name.trim().slice(0, 80), description: String(item.description || "").trim().slice(0, 240) }))
+    .filter(item => {
+      const key = item.name.toLocaleLowerCase("ru");
+      if (!key || talentNames.has(key)) return false;
+      talentNames.add(key);
+      return true;
+    });
   if (data.gender !== "m" && data.gender !== "f") data.gender = data.career === "sor" ? "f" : "m";
   $("#talents-tbody").dataset.toughBodyCount = String(Math.max(0, num(data.__toughBodyCount)));
   arsenalCart.clear();
@@ -1087,6 +1127,8 @@ function importXML(file) {
 function findTalentText(name) {
   if (!name) return "";
   if (TALENT_EFFECTS[name]) return TALENT_EFFECTS[name];
+  const custom = customTalents.find(item => item.name === name);
+  if (custom?.description) return custom.description;
   const base = name.replace(/\s*\(.*?\)\s*$/, "").trim();
   if (TALENT_EFFECTS[base]) return TALENT_EFFECTS[base] + ` (вариант: ${name})`;
   // длиннейший ключ, на который начинается имя («Пси-рейтинг 2» → «Пси-рейтинг»)
@@ -1144,45 +1186,6 @@ function findSkillText(name) {
   if (SKILL_TEXTS[base + "*"]) return SKILL_TEXTS[base + "*"];
   return "";
 }
-function hcardHtml(name, meta, desc) {
-  return `<div class="hcard"><h4>${esc(name)}</h4>` +
-    (meta ? `<div class="hmeta">${esc(meta)}</div>` : "") +
-    `<div class="hdesc ${desc ? "" : "muted"}">${desc ? esc(desc) : "описания нет в справочнике."}</div></div>`;
-}
-function buildHint() {
-  const root = $("#dossier-summary");
-  root.replaceChildren();
-  const section = (title, className, values) => {
-    const box = document.createElement("section"); box.className = `brief-section ${className}`;
-    const heading = document.createElement("h3"); heading.textContent = title; box.appendChild(heading);
-    if (typeof values === "string") {
-      const p = document.createElement("p"); p.textContent = values || "Записей нет."; box.appendChild(p);
-    } else if (values.length) {
-      const list = document.createElement("ul");
-      for (const value of values) { const li = document.createElement("li"); li.textContent = value; list.appendChild(li); }
-      box.appendChild(list);
-    } else {
-      const p = document.createElement("p"); p.className = "brief-empty"; p.textContent = "Записей нет."; box.appendChild(p);
-    }
-    root.appendChild(box);
-  };
-  section("Идентификация", "brief-identity", `${$("#char-name").textContent} · ${$("#char-rank").textContent} · ${$("#char-career").textContent} · ${$("#char-world").textContent} · ${$("#char-age").textContent} · ${$("#char-status").textContent}`);
-  section("Характеристики", "brief-stats", CHARS.map(c => `${c.name}: ${$("#val_" + c.key).textContent} · выпало ${$("#roll_" + c.key).textContent} · ${$("#fix_" + c.key).textContent}`));
-  const skills = visibleSkillRows().map(tr => {
-    const name = tr.children[0].querySelector("select").value;
-    return name ? `${name} · ${tr.children[2].querySelector("select").selectedOptions[0]?.textContent || ""} · цель ${tr.children[3].textContent}` : "";
-  }).filter(Boolean);
-  section("Умения", "brief-skills", skills);
-  const talents = Array.from($("#talents-tbody").rows).map(row => {
-    const name = row.querySelector(".talent-name").value;
-    const note = row.querySelector(".talent-note").value.trim();
-    return name ? (note ? `${name} · ${note}` : name) : "";
-  }).filter(Boolean);
-  section("Таланты и способности", "brief-talents", talents);
-  section("Арсенал и имущество", "brief-gear", Array.from($("#gear-preview-list").children).filter(x => x.classList.contains("item")).map(x => x.textContent.trim()));
-  flash("справка обновлена " + new Date().toLocaleTimeString("ru"));
-}
-
 /* ---------- биография ---------- */
 function populateBioSelect() {
   const sel = $("#sel-bio");
@@ -1251,12 +1254,17 @@ function availableTalentGroups(includeGranted = true) {
     }
   }
 
+  addGroup("Свои таланты", customTalents.filter(item => includeGranted || !ownedCounts.has(item.name))
+    .map(item => ({ name: item.name, cost: 0 })));
+
   return groups;
 }
 
 function skillMeta(name) {
   const known = SKILLS_BY_NAME.get(name);
   if (known) return known;
+  const custom = customSkills.find(item => item.name === name);
+  if (custom) return custom;
   const match = name.match(/^(.+?)\s*\((.+)\)$/);
   const base = match ? `${match[1].trim()}*` : name;
   const template = SKILL_TEMPLATES_BY_NAME.get(base) || SKILL_TEMPLATES_BY_NAME.get(base.replace("*", ""));
@@ -1391,6 +1399,9 @@ function availableSkillGroups(includeGranted = true, splitByType = true) {
             .filter(item => includeGranted || skillLevelRank(item.level) > (ownedSkillRanks.get(item.name) ?? -1)));
     }
   }
+
+  if (customSkills.length)
+    addGroup("Свои навыки", customSkills.map(item => ({ ...item, cost: 0 })));
 
   return groups;
 }
@@ -1982,6 +1993,11 @@ function renderSkillPreview() {
 
 function toggleSkillHints() {
   skillHintsVisible = !skillHintsVisible;
+  saveHintPreferences();
+  syncSkillHintControls();
+}
+
+function syncSkillHintControls() {
   const label = skillHintsVisible ? "Скрыть подсказки" : "Показать подсказки";
   for (const button of [$("#btn-skill-hints"), $("#btn-skill-hints-manage")]) {
     button.textContent = label;
@@ -1999,6 +2015,11 @@ function updateTalentHint(select) {
 
 function toggleTalentHints() {
   talentHintsVisible = !talentHintsVisible;
+  saveHintPreferences();
+  syncTalentHintControls();
+}
+
+function syncTalentHintControls() {
   const label = talentHintsVisible ? "Скрыть подсказки" : "Показать подсказки";
   for (const button of [$("#btn-talent-hints"), $("#btn-talent-hints-manage")]) {
     button.textContent = label;
@@ -2006,6 +2027,28 @@ function toggleTalentHints() {
   }
   for (const select of $$("#talents-tbody .talent-name")) updateTalentHint(select);
   renderTalentPreview();
+}
+
+function loadHintPreferences() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(hintPreferencesStorageKey()) || "{}");
+    skillHintsVisible = typeof saved.skills === "boolean" ? saved.skills : true;
+    talentHintsVisible = typeof saved.talents === "boolean" ? saved.talents : true;
+  } catch (error) {
+    skillHintsVisible = true;
+    talentHintsVisible = true;
+  }
+  syncSkillHintControls();
+  syncTalentHintControls();
+}
+
+function saveHintPreferences() {
+  try {
+    localStorage.setItem(hintPreferencesStorageKey(), JSON.stringify({
+      skills: skillHintsVisible,
+      talents: talentHintsVisible,
+    }));
+  } catch (error) { /* кэш браузера может быть недоступен */ }
 }
 
 function renderTalentPreview() {
@@ -2037,10 +2080,16 @@ function renderProfile() {
   const world = WORLDS.find(x => x.id === value("world"));
   const bio = curBio();
   const female = value("gender") === "f";
+  const techPriestMale = !female && career?.id === "tech";
+  const assassinMale = !female && career?.id === "ass";
   const silhouette = $("#character-silhouette");
   if (silhouette) {
-    silhouette.src = female ? "1139367c-f213-433e-85d5-cb155c13bbe6.png" : "08cc26d2-8e3e-4b97-9652-c67c43a9fcd6.png";
-    silhouette.alt = female ? "Женский силуэт в броне" : "Мужской силуэт в плаще и броне";
+    silhouette.src = female ? "1139367c-f213-433e-85d5-cb155c13bbe6.png" :
+      techPriestMale ? "b123c6e1-8e58-4024-8762-1ae04fb55561.png" :
+      assassinMale ? "80967068-ea1a-43f6-a49e-e5ce484a17fb.png" : "08cc26d2-8e3e-4b97-9652-c67c43a9fcd6.png";
+    silhouette.alt = female ? "Женский силуэт в броне" :
+      techPriestMale ? "Мужской силуэт техножреца" :
+      assassinMale ? "Мужской силуэт убийцы" : "Мужской силуэт в плаще и броне";
   }
   $("#char-name").textContent = value("name") || "Безымянный аколит";
   $("#char-rank").textContent = value("rank") || career?.rank || "—";
@@ -2769,8 +2818,39 @@ async function loadReferenceData() {
   }
 }
 
+function initCustomEntryForms() {
+  const skillPanel = document.createElement("details");
+  skillPanel.className = "custom-add-panel";
+  skillPanel.innerHTML = `<summary>＋ Создать свой навык</summary>
+    <form class="skill-add-form custom-add-form" id="custom-skill-form">
+      <label>Название<input id="custom-skill-name" type="text" maxlength="80" required></label>
+      <label>Характеристика<select id="custom-skill-char" required><option value="">— выбери —</option></select></label>
+      <label>Тип<select id="custom-skill-type"><option value="b">Базовый</option><option value="a">Продвинутый</option></select></label>
+      <label>Уровень<select id="custom-skill-level"><option value="untrained">Без обучения</option><option value="basic">Базовое</option><option value="trained">Обучено +10</option><option value="mastery">Владение +20</option></select></label>
+      <button class="btn primary" type="submit">＋ Создать и добавить</button>
+      <small>Свой навык сохраняется в листе персонажа и не расходует ОО автоматически.</small>
+      <div id="custom-skill-message" role="status" aria-live="polite"></div>
+    </form>`;
+  $("#skill-add-form").after(skillPanel);
+  for (const char of CHARS)
+    $("#custom-skill-char").appendChild(new Option(`${char.name} (${char.abbr})`, char.key));
+
+  const talentPanel = document.createElement("details");
+  talentPanel.className = "custom-add-panel";
+  talentPanel.innerHTML = `<summary>＋ Создать свой талант</summary>
+    <form class="skill-add-form custom-add-form" id="custom-talent-form">
+      <label>Название<input id="custom-talent-name" type="text" maxlength="80" required></label>
+      <label>Описание / эффект<input id="custom-talent-description" type="text" maxlength="240" placeholder="Необязательно"></label>
+      <button class="btn primary" type="submit">＋ Создать и добавить</button>
+      <small>Свой талант сохраняется в листе персонажа; стоимость ОО и ограничения не задаются автоматически.</small>
+      <div id="custom-talent-message" role="status" aria-live="polite"></div>
+    </form>`;
+  $("#talent-add-form").after(talentPanel);
+}
+
 async function init() {
   buildChars();
+  initCustomEntryForms();
   for (const world of WORLDS) $("#sel-world").appendChild(new Option(world.name, world.id));
   for (const career of CAREERS) $("#sel-career").appendChild(new Option(career.name, career.id));
   populateBioSelect();
@@ -2809,7 +2889,6 @@ async function init() {
       changeCharacteristicAdvancement(button.dataset.characteristicAdvancement, button.dataset.action);
   });
   $("#btn-print").addEventListener("click", () => window.print());
-  $("#btn-hint").addEventListener("click", buildHint);
   $("#btn-delete-character").addEventListener("click", () => deleteCharacter(currentCharId));
   $("#btn-logout").addEventListener("click", logout);
   $("#btn-new-character").addEventListener("click", async () => {
@@ -2848,8 +2927,8 @@ async function init() {
     const selectedOption = $("#skill-add-name").selectedOptions[0];
     const name = selectedOption?.dataset.skillName || "";
     if (!name) { $("#skill-message").textContent = "Сначала выбери навык."; return; }
-    if (!chargeAdvancementXP(selectedOption, $("#skill-message"))) return;
     const xpSpentBefore = $("input[data-key=xpSpent]").value;
+    if (!chargeAdvancementXP(selectedOption, $("#skill-message"))) return;
     try {
       addSkillRow(name, selectedOption.dataset.level || $("#skill-add-level").value,
         "manual", selectedOption.dataset.choiceKey, selectedOption.dataset.cost);
@@ -2881,6 +2960,45 @@ async function init() {
     addTalentRow(name, $("#talent-add-note").value.trim() || undefined,
       selectedOption.dataset.src || "manual", selectedOption.dataset.cost);
     event.currentTarget.reset(); $("#talent-message").textContent = "";
+    sheetDirty = true; refreshAdvancementSelectors(); recalc(); flashSave();
+  });
+  $("#custom-skill-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = $("#custom-skill-name").value.trim();
+    const normalized = name.toLocaleLowerCase("ru");
+    const exists = SKILLS.some(item => item.name.toLocaleLowerCase("ru") === normalized) ||
+      customSkills.some(item => item.name.toLocaleLowerCase("ru") === normalized);
+    if (!name || exists) {
+      $("#custom-skill-message").textContent = exists ? "Такой навык уже есть в списке." : "Укажи название навыка.";
+      return;
+    }
+    const definition = { name, char: $("#custom-skill-char").value, type: $("#custom-skill-type").value };
+    if (!CHARS.some(char => char.key === definition.char)) {
+      $("#custom-skill-message").textContent = "Выбери характеристику.";
+      return;
+    }
+    customSkills.push(definition);
+    refreshAdvancementSelectors();
+    addSkillRow(name, $("#custom-skill-level").value, "manual");
+    event.currentTarget.reset();
+    $("#custom-skill-message").textContent = "";
+    sheetDirty = true; recalc(); flashSave();
+  });
+  $("#custom-talent-form").addEventListener("submit", event => {
+    event.preventDefault();
+    const name = $("#custom-talent-name").value.trim();
+    const normalized = name.toLocaleLowerCase("ru");
+    const exists = TALENTS.some(item => item.toLocaleLowerCase("ru") === normalized) ||
+      customTalents.some(item => item.name.toLocaleLowerCase("ru") === normalized);
+    if (!name || exists) {
+      $("#custom-talent-message").textContent = exists ? "Такой талант уже есть в списке." : "Укажи название таланта.";
+      return;
+    }
+    customTalents.push({ name, description: $("#custom-talent-description").value.trim() });
+    refreshAdvancementSelectors();
+    addTalentRow(name);
+    event.currentTarget.reset();
+    $("#custom-talent-message").textContent = "";
     sheetDirty = true; refreshAdvancementSelectors(); recalc(); flashSave();
   });
   $("#btn-gear-manage").addEventListener("click", () => setGearMode(true));
@@ -3041,6 +3159,7 @@ async function openApplication(user) {
     $("#auth-message").textContent = error.message;
     throw error;
   }
+  loadHintPreferences();
   $("#auth-screen").hidden = true;
   $("#app-shell").hidden = false;
   await init();
