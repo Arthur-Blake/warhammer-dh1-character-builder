@@ -815,6 +815,7 @@ function apply(data) {
     recalc();
     updateBioStatus();
     renderCareerPreview();
+    collapseCreationForNamedCharacter();
   } finally {
     isApplying = wasApplying;
   }
@@ -1886,6 +1887,11 @@ function onCareerChange() {
   recalc();
   sheetDirty = true;
   flashSave();
+}
+
+function collapseCreationForNamedCharacter() {
+  const name = $('input[data-key="name"]')?.value.trim();
+  if (name && name !== "Безымянный аколит") $("#creation").open = false;
 }
 
 function onBioChange() {

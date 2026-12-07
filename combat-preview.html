@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Превью боевых действий — Dark Heresy (1 изд.)</title>
+<link rel="stylesheet" href="style.css">
+<style>
+/* Изолированные стили превью: основной лист не меняется. */
+body{padding:24px 18px 48px}
+.cp-wrap{max-width:980px;margin:0 auto}
+.cp-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.cp-head h1{margin:0;color:#e6ce97;font:small-caps 20px var(--serif);letter-spacing:1px}
+.cp-head p{margin:4px 0 0;color:#9b907d;font-size:10px}
+.cp-card{border:1px solid #393229;background:linear-gradient(145deg,#1b1815,#141310);padding:16px}
+.cp-card-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding-bottom:9px;margin-bottom:12px;border-bottom:1px solid #393229}
+.cp-card-head h2{margin:0;color:#e6ce97;font:small-caps 14px var(--serif);letter-spacing:.8px}
+.cp-card-head small{color:#897e6c;font-size:9px;text-transform:uppercase;letter-spacing:.8px}
+.cp-turn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cp-turn-item{padding:10px 12px;border:1px solid #3d3427;background:#15130f}
+.cp-turn-item b{display:block;color:#f0d596;font:small-caps 13px var(--serif);letter-spacing:.4px}
+.cp-turn-item span{display:block;margin-top:3px;color:#a99b82;font-size:10px}
+.cp-rule{margin:11px 0 0;color:#d2c4a8;font-size:11px;line-height:1.55}
+.cp-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-top:11px}
+.cp-shortcuts span{padding:4px 8px;border:1px solid #393229;background:#171511;color:#c7b996;font-size:9px}
+.cp-all{margin-top:12px;border-top:1px solid #393229}
+.cp-all>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 2px 2px;color:#d2b16d;font:small-caps 12px var(--serif);letter-spacing:.5px}
+.cp-all>summary::-webkit-details-marker,.cp-group>summary::-webkit-details-marker{display:none}
+.cp-all>summary:after{content:"＋";font:14px var(--sans)}
+.cp-all[open]>summary:after{content:"−"}
+.cp-groups{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}
+.cp-group{border:1px solid #393229;background:#171511}
+.cp-group>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:10px;padding:9px 11px;color:#d8c494;font:small-caps 11px var(--serif);letter-spacing:.5px}
+.cp-group>summary:after{content:"＋";color:#9b907d;font:12px var(--sans)}
+.cp-group[open]>summary:after{content:"−"}
+.cp-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px;padding:0 11px 8px}
+.cp-action{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 8px;padding:8px 0;border-top:1px solid #302a22;align-content:start}
+.cp-action b{color:#e7d8b7;font:small-caps 11px var(--serif);letter-spacing:.2px}
+.cp-action b span{color:#90836e;font:9px var(--sans);letter-spacing:0}
+.cp-action p{grid-column:1/-1;margin:0;color:#a99b82;font-size:10px;line-height:1.45}
+.cp-cost{align-self:start;padding:2px 6px;border:1px solid #51432e;background:#211b13;color:#dfc487;font-size:8px;white-space:nowrap}
+.cp-note{margin:12px 0 0;color:#827764;font-size:9px;line-height:1.5}
+@media(max-width:620px){body{padding:14px 10px 30px}.cp-card{padding:12px}.cp-turn{grid-template-columns:1fr}.cp-turn-item{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 10px}.cp-turn-item span{margin:0;text-align:right}.cp-list{grid-template-columns:1fr}.cp-action{padding:7px 0}}
+</style>
+</head>
+<body>
+<main class="cp-wrap">
+  <header class="cp-head">
+    <div>
+      <h1>Превью · боевые действия</h1>
+      <p>Шпаргалка для листа персонажа · Dark Heresy, 1-е издание · ничего не сохраняется</p>
+    </div>
+    <a class="btn" href="index.html">← К листу</a>
+  </header>
+
+  <section class="cp-card" aria-labelledby="cp-title">
+    <div class="cp-card-head">
+      <h2 id="cp-title">Бой и действия</h2>
+      <small>Краткая памятка</small>
+    </div>
+
+    <div class="cp-turn" aria-label="Ресурсы хода">
+      <div class="cp-turn-item"><b>Действия</b><span>1 Д или 2 ЧД за ход</span></div>
+      <div class="cp-turn-item"><b>Реакция</b><span>1 за раунд</span></div>
+      <div class="cp-turn-item"><b>Свободные</b><span>Без лимита, по решению Мастера</span></div>
+    </div>
+
+    <p class="cp-rule">За ход — только одно Атакующее действие, даже если оно занимает ЧД. Нельзя потратить два ЧД на две обычные атаки. Можно сочетать прицеливание + атаку или движение + атаку.</p>
+
+    <div class="cp-shortcuts" aria-label="Частые действия">
+      <span>Обычная атака · ЧД</span><span>Движение · ЧД / Д</span><span>Прицеливание · ЧД / Д</span><span>Уклонение · Реакция</span><span>Парирование · Реакция</span>
+    </div>
+
+    <details class="cp-all" open>
+      <summary>Полный список действий</summary>
+      <div class="cp-groups">
+        <details class="cp-group" open>
+          <summary>Атакующие действия</summary>
+          <div class="cp-list">
+            <article class="cp-action"><b>Обычная атака <span>· Standard Attack</span></b><span class="cp-cost">ЧД</span><p>Один удар в ближнем бою или один выстрел; +0 к проверке.</p></article>
+            <article class="cp-action"><b>Решительная атака <span>· All Out Attack</span></b><span class="cp-cost">Д</span><p>Мощный удар в ближнем бою, +20 к НР; до следующего хода нельзя уклоняться и парировать.</p></article>
+            <article class="cp-action"><b>Натиск <span>· Charge</span></b><span class="cp-cost">Д</span><p>Перемещение до дистанции Бега (минимум 4 м) и рукопашная атака с +10 к НР.</p></article>
+            <article class="cp-action"><b>Осторожная атака <span>· Guarded Attack</span></b><span class="cp-cost">Д</span><p>Рукопашная атака с −10 к НР; +10 к Парированию и Уклонению до следующего хода.</p></article>
+            <article class="cp-action"><b>Защитная стойка <span>· Defensive Stance</span></b><span class="cp-cost">Д</span><p>Не атакуйте: получите дополнительную Реакцию; враги получают −20 к НР в ближнем бою против вас.</p></article>
+            <article class="cp-action"><b>Финт <span>· Feint</span></b><span class="cp-cost">ЧД</span><p>Встречная проверка НР; при успехе следующую рукопашную атаку по цели нельзя парировать или уклониться от неё.</p></article>
+            <article class="cp-action"><b>Сбить с ног <span>· Knock-Down</span></b><span class="cp-cost">ЧД</span><p>Встречная проверка Силы в ближнем бою, чтобы повалить противника.</p></article>
+            <article class="cp-action"><b>Оглушение <span>· Stun</span></b><span class="cp-cost">Д</span><p>Рукопашная проверка НР; затем сравните свою Силу с Выносливостью цели.</p></article>
+            <article class="cp-action"><b>Захват <span>· Grapple</span></b><span class="cp-cost">Д</span><p>Попытка схватить или удержать противника по правилам борьбы.</p></article>
+            <article class="cp-action"><b>Множественные атаки <span>· Multiple Attacks</span></b><span class="cp-cost">Д</span><p>Несколько атак подряд при наличии таланта Быстрая атака или Молниеносная атака.</p></article>
+            <article class="cp-action"><b>Полуавтоматическая очередь <span>· Semi-Auto Burst</span></b><span class="cp-cost">Д</span><p>Оружие с режимом П/А: +10 к НС, дополнительное попадание за каждые 2 степени успеха.</p></article>
+            <article class="cp-action"><b>Автоматическая очередь <span>· Full Auto Burst</span></b><span class="cp-cost">Д</span><p>Автоматическое оружие: +20 к НС, дополнительное попадание за каждую степень успеха.</p></article>
+            <article class="cp-action"><b>Огонь на подавление <span>· Suppressing Fire</span></b><span class="cp-cost">Д</span><p>Огонь по сектору с −20 к НС; враги в зоне проходят проверку Силы Воли или прижимаются к земле.</p></article>
+            <article class="cp-action"><b>Наблюдение за местностью <span>· Overwatch</span></b><span class="cp-cost">Д</span><p>Возьмите сектор на прицел, чтобы выстрелить по вошедшему в него врагу; цель получает −20 к проверке подавления.</p></article>
+          </div>
+        </details>
+
+        <details class="cp-group" open>
+          <summary>Действия движения</summary>
+          <div class="cp-list">
+            <article class="cp-action"><b>Движение <span>· Move</span></b><span class="cp-cost">ЧД / Д</span><p>Переместитесь на дистанцию Полудвижения за ЧД или Полного движения за Д.</p></article>
+            <article class="cp-action"><b>Бег <span>· Run</span></b><span class="cp-cost">Д</span><p>Дистанция Бега; врагам −20 к стрельбе по вам и +20 к рукопашным атакам против вас.</p></article>
+            <article class="cp-action"><b>Отрыв <span>· Disengage</span></b><span class="cp-cost">Д</span><p>Безопасно выйдите из ближнего боя на дистанцию Полудвижения, не провоцируя свободные атаки.</p></article>
+            <article class="cp-action"><b>Тактическое продвижение <span>· Tactical Advance</span></b><span class="cp-cost">Д</span><p>Перебежка от укрытия к укрытию на дистанцию Полудвижения с сохранением бонуса укрытия.</p></article>
+            <article class="cp-action"><b>Прыгнуть / перепрыгнуть <span>· Jump / Leap</span></b><span class="cp-cost">Д</span><p>Прыжок в длину — проверка Силы; в высоту или через препятствие — проверка Ловкости.</p></article>
+            <article class="cp-action"><b>Манёвр <span>· Manoeuvre</span></b><span class="cp-cost">ЧД</span><p>Встречная проверка НР в ближнем бою: сместитесь на 1 м и сдвиньте противника вместе с собой.</p></article>
+            <article class="cp-action"><b>Встать / залезть <span>· Stand / Mount</span></b><span class="cp-cost">ЧД</span><p>Поднимитесь из положения лёжа или заберитесь на транспорт / верховое животное.</p></article>
+          </div>
+        </details>
+
+        <details class="cp-group" open>
+          <summary>Прочие действия и реакции</summary>
+          <div class="cp-list">
+            <article class="cp-action"><b>Прицеливание <span>· Aim</span></b><span class="cp-cost">ЧД / Д</span><p>Бонус к следующей атаке: +10 за ЧД или +20 за Д к НС или НР.</p></article>
+            <article class="cp-action"><b>Подготовка <span>· Ready</span></b><span class="cp-cost">ЧД</span><p>Достаньте / уберите оружие или предмет.</p></article>
+            <article class="cp-action"><b>Перезарядка <span>· Reload</span></b><span class="cp-cost">Разное</span><p>Длительность указана в характеристиках оружия.</p></article>
+            <article class="cp-action"><b>Задержка <span>· Delay</span></b><span class="cp-cost">ЧД</span><p>Отложите второе частичное действие, чтобы выполнить его позже в этом раунде.</p></article>
+            <article class="cp-action"><b>Использование умения <span>· Use a Skill</span></b><span class="cp-cost">Разное</span><p>Примените навык; длительность зависит от ситуации и навыка.</p></article>
+            <article class="cp-action"><b>Фокусировка силы <span>· Focus Power</span></b><span class="cp-cost">Разное</span><p>Примените психосилу; длительность указана в описании способности.</p></article>
+            <article class="cp-action"><b>Уклонение <span>· Dodge</span></b><span class="cp-cost">Реакция</span><p>Проверка Уклонения в ответ на успешную атаку, чтобы избежать урона.</p></article>
+            <article class="cp-action"><b>Парирование <span>· Parry</span></b><span class="cp-cost">Реакция</span><p>Проверка НР против успешной рукопашной атаки; нужно держать оружие ближнего боя.</p></article>
+          </div>
+        </details>
+      </div>
+    </details>
+
+    <p class="cp-note">Д — Действие · ЧД — Частичное действие · НР — Навык рукопашного боя · НС — Навык стрельбы. Краткая памятка; спорные случаи решает Мастер.</p>
+  </section>
+</main>
+</body>
+</html>

@@ -349,3 +349,52 @@
 #status-fear-value{top:48%}
 .status-medallion-description{font:13px/1.35 var(--sans);color:#d7c9ae;white-space:normal}
 .status-medallion-description strong{color:#f0d596;font-weight:700}
+
+/* Combat reference embedded below the character status medallions. */
+.combat-reference{margin-top:14px;padding-top:12px;border-top:1px solid #393229}
+.combat-head{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:10px}
+.combat-head h3{margin:0;color:#cdb477;font:small-caps 14px var(--sans);letter-spacing:.7px}
+.combat-head span{display:block;margin-top:3px;color:#897e6c;font-size:11px}
+.combat-turn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.combat-turn>div{padding:8px 10px;border:1px solid #3d3427;background:#15130f}
+.combat-turn b{display:block;color:#f0d596;font:small-caps 13px var(--sans);letter-spacing:.4px}
+.combat-turn span{display:block;margin-top:2px;color:#a99b82;font-size:11px}
+.combat-rule{margin:9px 0 0;color:#d2c4a8;font-size:11px;line-height:1.5}
+.combat-shortcuts{display:flex;gap:5px;flex-wrap:wrap;margin-top:9px}
+.combat-shortcuts span{padding:3px 7px;border:1px solid #393229;background:#171511;color:#c7b996;font-size:10px}
+.combat-all{margin-top:10px;border-top:1px solid #393229}
+.combat-all>summary,.combat-group>summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:9px}
+.combat-all>summary::-webkit-details-marker,.combat-group>summary::-webkit-details-marker{display:none}
+.combat-all>summary{padding:10px 1px 2px;color:#d2b16d;font:small-caps 12px var(--sans);letter-spacing:.5px}
+.combat-all>summary:after{content:"−";font:14px var(--sans)}
+.combat-all:not([open])>summary:after,.combat-group:not([open])>summary:after{content:"＋"}
+.combat-groups{display:grid;gap:7px;margin-top:8px}
+.combat-group{border:1px solid #393229;background:#171511}
+.combat-group>summary{padding:8px 10px;color:#d8c494;font:small-caps 12px var(--sans);letter-spacing:.5px}
+.combat-group>summary:after{content:"−";color:#9b907d;font:12px var(--sans)}
+.combat-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px;padding:0 10px 7px}
+.combat-action{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:3px 7px;align-content:start;padding:7px 0;border-top:1px solid #302a22}
+.combat-action b{color:#e7d8b7;font:small-caps 12px var(--sans);letter-spacing:.15px}
+.combat-action b span{color:#90836e;font:10px var(--sans);letter-spacing:0}
+.combat-action i{align-self:start;padding:2px 5px;border:1px solid #51432e;background:#211b13;color:#dfc487;font:10px var(--sans);font-style:normal;white-space:nowrap}
+.combat-action p{grid-column:1/-1;margin:0;color:#a99b82;font-size:11px;line-height:1.45}
+.combat-note{margin:9px 0 0;color:#827764;font-size:10px;line-height:1.45}
+@media(max-width:680px){.combat-turn{grid-template-columns:1fr}.combat-turn>div{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:7px 9px}.combat-turn span{margin:0;text-align:right}.combat-list{grid-template-columns:1fr}.combat-action{padding:6px 0}}
+@media print{
+  #app-shell .status-medallion-section,#app-shell .combat-reference{display:none!important}
+  .status-card:has(#combat-reference){break-inside:auto!important}
+  #app-shell .combat-reference{margin-top:2mm!important;padding-top:2mm!important;border-top:1px solid #777!important;break-inside:auto!important}
+  #app-shell .combat-head{margin:0 0 2mm!important;padding:0 0 1mm!important;border-bottom:1px solid #aaa!important}
+  #app-shell .combat-head h3{color:#111!important;font-size:10pt!important}
+  #app-shell .combat-head span,#app-shell .combat-turn span,#app-shell .combat-action p,#app-shell .combat-note{color:#444!important}
+  #app-shell .combat-turn,#app-shell .combat-list{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:1mm!important}
+  #app-shell .combat-turn>div,#app-shell .combat-group,#app-shell .combat-action{border-color:#bbb!important;background:#fff!important}
+  #app-shell .combat-turn>div{padding:1.5mm!important}
+  #app-shell .combat-turn b,#app-shell .combat-group>summary,#app-shell .combat-action b{color:#111!important}
+  #app-shell .combat-shortcuts span{border-color:#bbb!important;background:#fff!important;color:#222!important}
+  #app-shell .combat-all,#app-shell .combat-group{break-inside:auto!important}
+  #app-shell .combat-action{padding:1.2mm 0!important;break-inside:avoid-page!important}
+  #app-shell .combat-action b span{color:#555!important}
+  #app-shell .combat-action i{border-color:#999!important;background:#fff!important;color:#111!important}
+  #app-shell .combat-note{margin-top:1.5mm!important}
+}
