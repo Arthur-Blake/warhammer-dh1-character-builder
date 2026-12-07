@@ -324,3 +324,28 @@
 }
 .equipment-icon-defs{position:absolute;width:0;height:0;overflow:hidden}.arsenal-item-icon svg,.gear-entry-icon svg{display:block;width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}.arsenal-item-icon svg{color:#c5a565}.gear-entry-icon svg{color:#d3b66f}@media(max-width:480px){.arsenal-item-icon svg,.gear-entry-icon svg{width:19px;height:19px}}
 @media(max-width:680px){#stats .stat-edit-input{width:74px;font-size:20px}#stats .stat-edit-input::-webkit-inner-spin-button{-webkit-appearance:inner-spin-button;width:20px;height:34px;opacity:1}}
+.status-medallion-section{margin-top:12px;padding-top:10px;border-top:1px solid #393229}.status-medallion-section h3{margin:0 0 8px;color:#cdb477;font:small-caps 11px var(--serif);letter-spacing:.7px}.status-medallion-row{display:flex;align-items:flex-start;gap:10px;overflow-x:auto;padding:2px 3px 8px;scrollbar-color:#665233 #171510;scroll-snap-type:x proximity}.status-medallion{flex:0 0 112px;min-width:0;display:grid;justify-items:center;align-content:start;gap:4px;text-align:center;scroll-snap-align:start}.status-medallion-icon-wrap{width:108px;height:76px;display:flex;align-items:center;justify-content:center;gap:4px}.status-medallion-toggle,.status-medallion-icon{position:relative;display:block;flex:0 0 70px;width:70px;height:70px;padding:0;border:0;background:transparent}.status-medallion-toggle{cursor:pointer}.status-medallion-toggle img,.status-medallion-icon img{display:block;width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 2px 4px #000a);transition:filter .18s}.status-medallion-toggle:hover img{filter:drop-shadow(0 0 7px #d2b16d80) brightness(1.07)}.status-medallion-toggle:focus-visible,.status-medallion-step:focus-visible{outline:2px solid #d2b16d;outline-offset:2px}.status-medallion-value{position:absolute;left:51%;top:53%;transform:translate(-50%,-50%);color:#f0d596;text-shadow:0 1px 3px #000;font:600 16px/1 "Cormorant Garamond",var(--serif);pointer-events:none}.status-medallion-step{flex:0 0 20px;width:20px;height:22px;padding:0;border:1px solid #75603c;border-radius:50%;background:rgba(12,11,9,.92);color:#e7cf9a;font:14px/1 var(--serif);cursor:pointer}.status-medallion-step:hover{border-color:var(--gold);color:var(--gold2)}.status-medallion-step:disabled{opacity:.42;cursor:default}.status-medallion-title{max-width:100%;min-height:1.2em;color:#e7d8b7;font:small-caps 10px/1.2 var(--serif);overflow-wrap:anywhere}.status-medallion-description{max-width:100%;margin:0;color:#a99b82;font:9px/1.4 var(--sans);white-space:pre-line}.status-medallion-description:empty{display:none}.status-medallion.is-active .status-medallion-toggle img{filter:drop-shadow(0 0 8px #d4864e90)}
+@media print{.status-medallion-row{overflow:visible;flex-wrap:wrap}.status-medallion{flex-basis:28mm}.status-medallion-icon-wrap{height:20mm}.status-medallion-toggle,.status-medallion-icon{flex-basis:18mm;width:18mm;height:18mm}}
+@font-face{font-family:"Cormorant Garamond";src:url("fonts/CormorantGaramond-Variable.ttf") format("truetype-variations");font-weight:300 700;font-display:swap}
+.status-medallion-section h3{font:600 16px/1.2 "Cormorant Garamond",var(--serif);letter-spacing:.5px}
+.status-medallion-row{gap:14px}
+.status-medallion{flex:0 0 300px;display:flex;align-items:flex-start;justify-items:initial;gap:9px;text-align:left}
+.status-medallion-icon-wrap{position:relative;flex:0 0 150px;width:150px;height:112px}
+.status-medallion-copy{min-width:0;display:grid;align-content:start;gap:4px;padding-top:7px}
+.status-medallion-toggle,.status-medallion-icon{flex:0 0 105px;width:105px;height:105px}
+.status-medallion-step{position:absolute;top:50%;z-index:2;width:24px;height:26px;transform:translateY(-50%);font-size:17px}
+#status-fear-dec{left:0}
+#status-fear-inc{right:0}
+.status-medallion-value{font-size:23px}
+.status-medallion-title{min-height:0;color:#ead8b4;font:600 16px/1.15 "Cormorant Garamond",var(--serif);text-align:left}
+.status-medallion-description{color:#d0c3aa;font:500 14px/1.28 "Cormorant Garamond",var(--serif);text-align:left;overflow-wrap:anywhere}
+.status-card .state-stepper button:disabled{opacity:.35;cursor:not-allowed}
+@media print{.status-medallion{flex-basis:75mm}.status-medallion-icon-wrap{flex-basis:34mm;width:34mm;height:26mm}.status-medallion-toggle,.status-medallion-icon{flex-basis:24mm;width:24mm;height:24mm}.status-medallion-title{font-size:11pt}.status-medallion-description{font-size:10pt}}
+.status-medallion-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));overflow:visible;scroll-snap-type:none}
+.status-medallion{flex:none;width:auto}
+.status-medallion-icon-wrap{flex-basis:126px;width:126px}
+@media(max-width:680px){.status-medallion-row{display:flex;overflow-x:auto;scroll-snap-type:x proximity}.status-medallion{flex:0 0 300px;width:300px}.status-medallion-icon-wrap{flex-basis:150px;width:150px}}
+.status-medallion-value{font:700 22px/1 Georgia,"Times New Roman",serif}
+#status-fear-value{top:48%}
+.status-medallion-description{font:13px/1.35 var(--sans);color:#d7c9ae;white-space:normal}
+.status-medallion-description strong{color:#f0d596;font-weight:700}

@@ -215,10 +215,10 @@
     },
     {
       id: "stun", title: "Оглушение", src: "стр. 404",
-      desc: `Пока оглушён — не действует (включая Реакции). Атаки по нему: Ближний бой и Баллистик ${STUN_ATTACK_BONUS}. Снимается рукопашной с ним или концом боя.`,
+      desc: `Оглушённый не может выполнять действия, включая Реакции. Атаки ближнего боя и стрельба по нему получают ${STUN_ATTACK_BONUS}. Длительность и снятие состояния уточняются у Мастера.`,
       controls: [
         { label: "Оглушить", act: () => stunToggle(true) },
-        { label: "Снять (конец боя)", act: () => stunToggle(false) }
+        { label: "Снять оглушение", act: () => stunToggle(false) }
       ]
     },
     {
@@ -291,28 +291,65 @@
 
   // ---------- Макет медальонов под силуэтом (только демо) ----------
   const FEAR_ROMAN = ["", "I", "II", "III", "IV"];
+  const AGILITY_BASE = 34;
+  const MEDICAE_BASE = 34;
 
   function renderMedallions() {
     const lvl = state.fearLevel;
-    $("spm-fear-label").textContent = lvl > 0 ? FEAR_ROMAN[lvl] : "—";
+    const tier = lvl > 0 ? FEAR_TIERS[lvl - 1] : null;
+    const fearImg = $("spm-fear-img");
+    fearImg.src = `icons/fear/fear_${lvl}_4.png`;
+    fearImg.alt = lvl > 0 ? `Ужас ${FEAR_ROMAN[lvl]}` : "Страх";
+    $("spm-fear-value").textContent = Math.max(0, WP_BASE + (tier ? tier.mod : 0));
+    $("spm-fear-title").textContent = lvl > 0 ? `Ужас ${FEAR_ROMAN[lvl]}` : "Страх";
+    $("spm-fear-note").textContent = "Тест Силы Воли для сопротивления этому уровню.";
+    $("spm-fear-state").textContent = tier
+      ? `Модификатор к тесту: ${tier.mod < 0 ? `−${Math.abs(tier.mod)}` : "+0"}.`
+      : "Выбери уровень кнопками + / −.";
     $("spm-medal-fear").classList.toggle("fear-active", lvl > 0);
-    const diff = $("spm-fear-diff");
-    if (lvl > 0) {
-      const tier = FEAR_TIERS[lvl - 1];
-      diff.hidden = false;
-      diff.textContent = tier.mod === 0 ? "0" : `−${Math.abs(tier.mod)}`;
-      diff.title = `${tier.name}: ${tier.mod === 0 ? "без штрафа" : `${tier.mod} к проверкам Силы Воли`}`;
-    } else {
-      diff.hidden = true;
-      diff.textContent = "";
-      diff.removeAttribute("title");
-    }
+
+    $("spm-fatigue-value").textContent = state.fatigue;
+    $("spm-fatigue-state").textContent = `Предел: ${TB} уровня.`;
+
     const fireImg = $("spm-fire-img");
     fireImg.src = state.onFire ? "icons/fire_active.png" : "icons/fire_inactive.png";
-    fireImg.alt = state.onFire ? "Медальон огня: персонаж охвачен огнём" : "Медальон огня: огня нет";
+    fireImg.alt = state.onFire ? "Персонаж в огне" : "Огонь не активен";
+    $("spm-fire-value").textContent = state.onFire ? Math.max(0, AGILITY_BASE - 20) : AGILITY_BASE;
+    $("spm-fire-note").textContent = state.onFire
+      ? "СВ чтобы действовать нормально. d10 и 1 усталость каждый раунд."
+      : "Тест Ловкости, чтобы не загореться.";
+    $("spm-fire-state").textContent = state.onFire
+      ? "Полное действие: тест Ловкости для тушения (−20)."
+      : "Нажми на медальон, чтобы переключить состояние.";
     $("spm-fire-toggle").setAttribute("aria-pressed", String(state.onFire));
     $("spm-medal-fire").classList.toggle("fire-on", state.onFire);
-    $("spm-fire-label").textContent = state.onFire ? "горит" : "—";
+    $("spm-fire-extinguish").hidden = !state.onFire;
+
+    const bleedingImg = $("spm-bleeding-img");
+    bleedingImg.src = state.bleeding ? "icons/bleeding_active.png" : "icons/bleeding_inactive.png";
+    bleedingImg.alt = state.bleeding ? "Кровотечение" : "Кровотечения нет";
+    $("spm-bleeding-value").textContent = state.bleeding ? BLOOD_ROLL_DEATH : Math.max(0, MEDICAE_BASE - 10);
+    $("spm-bleeding-title").textContent = state.bleeding ? "Кровотечение" : "Остановить кровь";
+    $("spm-bleeding-note").textContent = state.bleeding
+      ? "Бросок d10 в начале каждого хода."
+      : "Тест Медики: Трудный (−10), если раненый неподвижен.";
+    $("spm-bleeding-state").textContent = state.bleeding
+      ? "Нажми на медальон, чтобы показать остановленное кровотечение."
+      : "При нагрузке сложность Очень Тяжёлая (−30).";
+    $("spm-bleeding-toggle").setAttribute("aria-pressed", String(state.bleeding));
+    $("spm-medal-bleeding").classList.toggle("active", state.bleeding);
+
+    const stunImg = $("spm-stun-img");
+    stunImg.src = state.stunned ? "icons/stun_active.png" : "icons/stun_inactive.png";
+    stunImg.alt = state.stunned ? "Оглушение" : "Оглушения нет";
+    $("spm-stun-value").textContent = state.stunned ? STUN_ATTACK_BONUS : "—";
+    $("spm-stun-title").textContent = state.stunned ? "Оглушение" : "Оглушения нет";
+    $("spm-stun-note").textContent = state.stunned
+      ? "Персонаж не может действовать, включая реакции."
+      : "Неактивное состояние.";
+    $("spm-stun-state").textContent = state.stunned ? "Атаки ближнего боя и стрельба по нему получают бонус." : "Нажми на медальон, чтобы переключить.";
+    $("spm-stun-toggle").setAttribute("aria-pressed", String(state.stunned));
+    $("spm-medal-stun").classList.toggle("active", state.stunned);
   }
 
   $("spm-fear-inc").addEventListener("click", () => {
@@ -334,6 +371,22 @@
   $("spm-fire-toggle").addEventListener("click", () => {
     state.onFire = !state.onFire;
     log(state.onFire ? "Персонаж охвачен огнём." : "Огонь потушен.", state.onFire ? "bad" : "good");
+    renderAll();
+    renderCards();
+  });
+  $("spm-fire-extinguish").addEventListener("click", () => {
+    state.onFire = false;
+    log("Огонь потушен.", "good");
+    renderAll();
+    renderCards();
+  });
+  $("spm-bleeding-toggle").addEventListener("click", () => {
+    state.bleeding = !state.bleeding;
+    renderAll();
+    renderCards();
+  });
+  $("spm-stun-toggle").addEventListener("click", () => {
+    state.stunned = !state.stunned;
     renderAll();
     renderCards();
   });

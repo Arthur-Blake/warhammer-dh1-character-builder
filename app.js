@@ -2101,12 +2101,71 @@ function renderProfile() {
   $("#creation-summary").textContent = [world?.name, career?.name, bio?.name].filter(Boolean).join(" · ") || "Выбери мир, профессию и биографию";
 }
 
+// Визуальные переключатели медальонов: не добавляются в сохранённую схему персонажа.
+const STATUS_MEDALLION_STATE = { fire: false, fearLevel: 0, bleeding: false };
+const STATUS_FEAR_NAMES = ["Спокойствие", "Тревога", "Страх", "Ужас", "Кошмар"];
+const STATUS_FEAR_MODIFIERS = [0, 0, -10, -20, -30];
+const MAX_FATIGUE_LEVELS = 4;
+
+function displayedCharacteristic(key) {
+  const text = $(`#val_${key}`)?.textContent.trim() || "";
+  const value = Number(text);
+  return text && text !== "—" && Number.isFinite(value) ? value : null;
+}
+
+function medicaeTarget() {
+  const row = visibleSkillRows().find(item => item.querySelector(".sk-name")?.value === "Медика");
+  if (!row) return "X";
+  const value = row.children[3]?.textContent.trim();
+  return value && value !== "—" ? value : "X";
+}
+
+function renderStatusMedallions() {
+  const fire = STATUS_MEDALLION_STATE.fire;
+  const agility = displayedCharacteristic("ag");
+  const fireTarget = agility == null ? "X" : Math.max(0, agility - (fire ? 20 : 0));
+  const fireToggle = $("#status-fire-toggle");
+  $("#status-fire-icon").src = fire ? "icons/fire_active.png" : "icons/fire_inactive.png";
+  $("#status-fire-value").textContent = String(fireTarget);
+  $("#status-fire-title").textContent = fire ? "Полное действие: Сбить пламя" : "Огонь";
+  $("#status-fire-description").innerHTML = fire
+    ? "Чтобы действовать нормально нужен тест СВ.<br><strong>d10</strong> урона в торс.<br><strong>+1 уровень усталости</strong> каждый раунд."
+    : "Если 2 раунда в огне, то тест Ловкости, чтобы не загореться.";
+  fireToggle.setAttribute("aria-pressed", String(fire));
+  fireToggle.setAttribute("aria-label", fire ? "Потушить огонь" : "Загореться" );
+  $("#status-medallion-fire").classList.toggle("is-active", fire);
+
+  const fearLevel = STATUS_MEDALLION_STATE.fearLevel;
+  const fearModifier = STATUS_FEAR_MODIFIERS[fearLevel];
+  const willpower = displayedCharacteristic("wp");
+  $("#status-fear-icon").src = `icons/fear/fear_${fearLevel}_4.png`;
+  $("#status-fear-icon").alt = STATUS_FEAR_NAMES[fearLevel] || "Без страха";
+  $("#status-fear-value").textContent = fearLevel === 0
+    ? "X"
+    : willpower == null ? "X" : String(Math.max(0, willpower + fearModifier));
+  $("#status-fear-title").textContent = STATUS_FEAR_NAMES[fearLevel];
+  $("#status-fear-dec").disabled = fearLevel === 0;
+  $("#status-fear-inc").disabled = fearLevel === STATUS_FEAR_NAMES.length - 1;
+
+  const bleeding = STATUS_MEDALLION_STATE.bleeding;
+  const bleedingToggle = $("#status-bleeding-toggle");
+  $("#status-bleeding-icon").src = bleeding ? "icons/bleeding_active.png" : "icons/bleeding_inactive.png";
+  $("#status-bleeding-value").textContent = medicaeTarget();
+  $("#status-bleeding-title").textContent = bleeding ? "Остановить кровь:" : "Кровотечение";
+  $("#status-bleeding-description").innerHTML = bleeding
+    ? "Медика −10, если неподвижен.<br>Медика −30 при нагрузке.<br>Каждый ход бросок d10. На 8 — смерть."
+    : "Перевязать союзника.";
+  bleedingToggle.setAttribute("aria-pressed", String(bleeding));
+  bleedingToggle.setAttribute("aria-label", bleeding ? "Остановить кровотечение" : "Перевязать союзника");
+  $("#status-medallion-bleeding").classList.toggle("is-active", bleeding);
+}
+
 function renderState() {
   const woundsMax = Math.max(0, num($("#state-wounds-total").value));
   const wounds = Math.max(0, Math.min(woundsMax, num($("#state-wounds-current").value)));
   const fateMax = Math.max(0, num($("#state-fate-total").value));
   const fate = Math.max(0, Math.min(fateMax, num($("#state-fate-current").value)));
-  const fatigue = Math.max(0, num($("#state-fatigue").value));
+  const fatigue = Math.min(MAX_FATIGUE_LEVELS, Math.max(0, num($("#state-fatigue").value)));
   $("#state-wounds-current").value = wounds;
   $("#state-fate-current").value = fate;
   $("#state-fatigue").value = fatigue;
@@ -2117,9 +2176,12 @@ function renderState() {
   $("#insanity-value").textContent = num($("#state-insanity").value);
   $("#corruption-value").textContent = num($("#state-corruption").value);
   $("#fatigue-value").textContent = fatigue;
+  $("[data-state='fatigue'][data-delta='1']").disabled = fatigue >= MAX_FATIGUE_LEVELS;
+  $("[data-state='fatigue'][data-delta='-1']").disabled = fatigue <= 0;
   $("#wealth-value").textContent = num($("#wealth-input").value);
   $("#wounds-meter").style.width = `${woundsMax ? Math.min(100, wounds / woundsMax * 100) : 0}%`;
   $("#fate-meter").style.width = `${fateMax ? Math.min(100, fate / fateMax * 100) : 0}%`;
+  renderStatusMedallions();
 }
 
 const NOTE_BLOCKS = {
@@ -2674,7 +2736,7 @@ function saveState() {
   $("#state-wounds-current").value = Math.min(woundsMax, Math.max(0, num($("#state-wounds-current").value)));
   const fateMax = Math.max(0, num($("#state-fate-total").value));
   $("#state-fate-current").value = Math.min(fateMax, Math.max(0, num($("#state-fate-current").value)));
-  $("#state-fatigue").value = Math.max(0, num($("#state-fatigue").value));
+  $("#state-fatigue").value = Math.min(MAX_FATIGUE_LEVELS, Math.max(0, num($("#state-fatigue").value)));
   $("#state-editor").hidden = true;
   stateEditorSnapshot = null;
   sheetDirty = true; recalc(); flashSave();
@@ -2687,9 +2749,9 @@ function saveWealth() {
 }
 
 function adjustState(key, delta) {
-  const map = { wounds: ["#state-wounds-current", "#state-wounds-total"], fate: ["#state-fate-current", "#state-fate-total"], fatigue: ["#state-fatigue", null] };
+  const map = { wounds: ["#state-wounds-current", "#state-wounds-total"], fate: ["#state-fate-current", "#state-fate-total"], fatigue: ["#state-fatigue", MAX_FATIGUE_LEVELS] };
   const [valueSelector, maxSelector] = map[key];
-  const input = $(valueSelector), max = maxSelector ? num($(maxSelector).value) : Infinity;
+  const input = $(valueSelector), max = key === "fatigue" ? maxSelector : maxSelector ? num($(maxSelector).value) : Infinity;
   input.value = Math.max(0, Math.min(max, num(input.value) + delta));
   sheetDirty = true; recalc(); flashSave();
 }
@@ -3023,6 +3085,22 @@ async function init() {
   $("#btn-state-cancel").addEventListener("click", () => toggleStateEditor(false));
   $("#btn-state-save").addEventListener("click", saveState);
   $("#btn-roll-state").addEventListener("click", rollMaxState);
+  $("#status-fire-toggle").addEventListener("click", () => {
+    STATUS_MEDALLION_STATE.fire = !STATUS_MEDALLION_STATE.fire;
+    renderStatusMedallions();
+  });
+  $("#status-bleeding-toggle").addEventListener("click", () => {
+    STATUS_MEDALLION_STATE.bleeding = !STATUS_MEDALLION_STATE.bleeding;
+    renderStatusMedallions();
+  });
+  $("#status-fear-dec").addEventListener("click", () => {
+    STATUS_MEDALLION_STATE.fearLevel = Math.max(0, STATUS_MEDALLION_STATE.fearLevel - 1);
+    renderStatusMedallions();
+  });
+  $("#status-fear-inc").addEventListener("click", () => {
+    STATUS_MEDALLION_STATE.fearLevel = Math.min(STATUS_FEAR_NAMES.length - 1, STATUS_MEDALLION_STATE.fearLevel + 1);
+    renderStatusMedallions();
+  });
   document.addEventListener("click", event => {
     const button = event.target.closest("[data-state][data-delta]");
     if (button) adjustState(button.dataset.state, Number(button.dataset.delta));

@@ -45,26 +45,34 @@ body{padding:20px 18px 40px}
 .sp-effects:empty{display:none}
 /* Макет статусных медальонов под силуэтом (только демо) */
 @font-face{font-family:"Cormorant Garamond";src:url("fonts/CormorantGaramond-Variable.ttf") format("truetype-variations");font-weight:300 700;font-display:swap}
-.spm-card{max-width:378px}
-.spm-figure{position:relative;width:min(100%,300px);margin:0 auto;border:1px solid #59472b;background:#111}
+.spm-card{grid-column:1/-1;min-width:0}
+.spm-figure{position:relative;width:min(100%,300px);margin:0 auto 12px;border:1px solid #59472b;background:#111}
 .spm-figure img{display:block;width:100%;height:auto}
-.spm-medallions{display:grid;gap:16px;justify-items:center;align-content:start;margin-top:14px}
-.spm-medal{display:grid;justify-items:center;gap:7px}
-.spm-holder{position:relative;width:96px;height:96px}
+.spm-list{height:430px;box-sizing:border-box;overflow-y:auto;overscroll-behavior:contain;display:grid;align-content:start;grid-auto-rows:min-content;gap:7px;padding:2px 8px 2px 2px;border-top:1px solid #393229;scrollbar-color:#665233 #171510}
+.spm-medal{display:grid;grid-template-columns:68px minmax(0,1fr) auto;align-items:center;gap:12px;min-height:82px;padding:7px 10px;border:1px solid #393229;background:linear-gradient(145deg,#1b1815,#141310);transition:border-color .18s,background .18s}
+.spm-medal.active{border-color:#704132;background:linear-gradient(120deg,#241b14,#171512)}
+.spm-holder{position:relative;width:68px;height:68px}
 .spm-frame{position:absolute;inset:0;display:block;padding:0;border:0;background:transparent}
 .spm-frame img{width:100%;height:100%;display:block;object-fit:contain;filter:drop-shadow(0 2px 4px #000a);transition:filter .2s}
 button.spm-frame{cursor:pointer}
 button.spm-frame:hover img{filter:drop-shadow(0 0 7px #d2b16d80) brightness(1.07)}
 button.spm-frame:focus-visible{outline:2px solid #d2b16d;outline-offset:2px}
-.spm-adjust{position:absolute;top:50%;z-index:2;width:22px;height:22px;transform:translateY(-50%);border:1px solid #75603c;border-radius:50%;background:rgba(12,11,9,.92);color:#e7cf9a;font:15px/1 var(--serif);cursor:pointer;padding:0}
+.spm-adjust{position:absolute;top:50%;z-index:2;width:21px;height:21px;transform:translateY(-50%);border:1px solid #75603c;border-radius:50%;background:rgba(12,11,9,.92);color:#e7cf9a;font:15px/1 var(--serif);cursor:pointer;padding:0}
 .spm-adjust:hover{border-color:var(--gold);color:#ffe9b8}
 .spm-decrease{left:-9px}
 .spm-increase{right:-9px}
-.spm-difficulty{position:absolute;left:51%;top:53%;transform:translate(-50%,-50%);color:#3a0d08;font:600 20px/1 "Cormorant Garamond",var(--serif);letter-spacing:.5px}
-.spm-caption{color:#b9a884;font:600 12px/1 "Cormorant Garamond",var(--serif);font-variant:small-caps;letter-spacing:1.6px}
-.spm-caption b{color:#f0d596;font-weight:600}
+.spm-value{position:absolute;left:51%;top:53%;transform:translate(-50%,-50%);color:#f0d596;text-shadow:0 1px 3px #000;font:600 17px/1 "Cormorant Garamond",var(--serif);letter-spacing:.2px;pointer-events:none}
+.spm-copy{min-width:0}
+.spm-title{color:#e7d8b7;font:small-caps 13px/1.2 var(--serif);letter-spacing:.4px}
+.spm-note{margin:4px 0 0;color:#a99b82;font:10px/1.45 var(--sans)}
+.spm-note:empty{display:none}
+.spm-state{display:block;margin-top:4px;color:#7f735f;font:9px/1.3 var(--sans)}
+.spm-controls{display:flex;gap:5px;align-items:center}
+.spm-controls .btn{min-width:28px;padding:4px 7px;font-size:12px}
+.spm-controls .spm-action{font-size:9px;white-space:nowrap}
 .spm-medal.fire-on .spm-frame img{filter:drop-shadow(0 0 9px #ff8a3480)}
 .spm-medal.fear-active .spm-frame img{filter:drop-shadow(0 0 7px #a33c3260)}
+@media(max-width:600px){.spm-medal{grid-template-columns:58px minmax(0,1fr);gap:9px;padding:7px}.spm-holder{width:58px;height:58px}.spm-controls{grid-column:2;justify-content:flex-start}.spm-controls .spm-action{white-space:normal}.spm-list{height:380px}}
 </style>
 </head>
 <body>
@@ -94,33 +102,49 @@ button.spm-frame:focus-visible{outline:2px solid #d2b16d;outline-offset:2px}
       <h2>Состояния и проверки <small>стр. по книге</small></h2>
       <div id="sp-state-cards"></div>
     </div>
-    <div class="sp-card" style="grid-column:1/-1">
-      <h2>Журнал событий</h2>
-      <div class="sp-log" id="sp-log"><small>Пока тихо. Добавь состояние или брось кубик.</small></div>
-    </div>
-    <div class="sp-card spm-card" style="grid-column:1/-1">
+    <div class="sp-card spm-card">
       <h2>Макет · статусы под силуэтом <small>только демо</small></h2>
       <div class="spm-figure">
         <img src="08cc26d2-8e3e-4b97-9652-c67c43a9fcd6.png" alt="Силуэт персонажа">
       </div>
-      <div class="spm-medallions" aria-label="Макет статусных медальонов">
-        <div class="spm-medal" id="spm-medal-fear">
+      <div class="spm-list" aria-label="Интерактивные медальоны состояний">
+        <article class="spm-medal" id="spm-medal-fatigue">
+          <div class="spm-holder"><span class="spm-frame"><img src="icons/fatique.png" alt=""></span><span class="spm-value" id="spm-fatigue-value">0</span></div>
+          <div class="spm-copy"><div class="spm-title">Усталость</div><p class="spm-note">−10 ко всем тестам за каждый уровень.</p><span class="spm-state" id="spm-fatigue-state"></span></div>
+          <div class="spm-controls" aria-hidden="true"></div>
+        </article>
+        <article class="spm-medal" id="spm-medal-fire">
           <div class="spm-holder">
+            <button class="spm-frame" id="spm-fire-toggle" type="button" aria-pressed="false" aria-label="Переключить состояние огня"><img id="spm-fire-img" src="icons/fire_inactive.png" alt=""></button>
+            <span class="spm-value" id="spm-fire-value">34</span>
+          </div>
+          <div class="spm-copy"><div class="spm-title" id="spm-fire-title">Персонаж в огне</div><p class="spm-note" id="spm-fire-note"></p><span class="spm-state" id="spm-fire-state"></span></div>
+          <div class="spm-controls"><button class="btn spm-action" id="spm-fire-extinguish" type="button" hidden>Потушить огонь</button></div>
+        </article>
+        <article class="spm-medal" id="spm-medal-fear">
+          <div class="spm-holder">
+            <span class="spm-frame"><img id="spm-fear-img" src="icons/fear/fear_0_4.png" alt=""></span>
+            <span class="spm-value" id="spm-fear-value">38</span>
             <button class="spm-adjust spm-decrease" id="spm-fear-dec" type="button" aria-label="Снизить уровень страха">−</button>
-            <span class="spm-frame"><img src="icons/fear_0_4.png" alt="Медальон страха"><span class="spm-difficulty" id="spm-fear-diff" hidden></span></span>
             <button class="spm-adjust spm-increase" id="spm-fear-inc" type="button" aria-label="Повысить уровень страха">+</button>
           </div>
-          <span class="spm-caption">Страх <b id="spm-fear-label">—</b></span>
-        </div>
-        <div class="spm-medal" id="spm-medal-fire">
-          <div class="spm-holder">
-            <button class="spm-frame spm-toggle" id="spm-fire-toggle" type="button" aria-pressed="false" aria-label="Переключить состояние огня"><img id="spm-fire-img" src="icons/fire_inactive.png" alt="Медальон огня: огня нет"></button>
-          </div>
-          <span class="spm-caption">Огонь <b id="spm-fire-label">—</b></span>
-        </div>
+          <div class="spm-copy"><div class="spm-title" id="spm-fear-title">Страх</div><p class="spm-note" id="spm-fear-note">Тест Силы Воли для сопротивления.</p><span class="spm-state" id="spm-fear-state"></span></div>
+          <div class="spm-controls" aria-hidden="true"></div>
+        </article>
+        <article class="spm-medal" id="spm-medal-bleeding">
+          <div class="spm-holder"><button class="spm-frame" id="spm-bleeding-toggle" type="button" aria-pressed="false" aria-label="Переключить кровотечение"><img id="spm-bleeding-img" src="icons/bleeding_inactive.png" alt=""></button><span class="spm-value" id="spm-bleeding-value">24</span></div>
+          <div class="spm-copy"><div class="spm-title" id="spm-bleeding-title">Остановить кровь</div><p class="spm-note" id="spm-bleeding-note"></p><span class="spm-state" id="spm-bleeding-state"></span></div>
+          <div class="spm-controls" aria-hidden="true"></div>
+        </article>
+        <article class="spm-medal" id="spm-medal-stun">
+          <div class="spm-holder"><button class="spm-frame" id="spm-stun-toggle" type="button" aria-pressed="false" aria-label="Переключить оглушение"><img id="spm-stun-img" src="icons/stun_inactive.png" alt=""></button><span class="spm-value" id="spm-stun-value">—</span></div>
+          <div class="spm-copy"><div class="spm-title" id="spm-stun-title">Оглушение</div><p class="spm-note" id="spm-stun-note"></p><span class="spm-state" id="spm-stun-state"></span></div>
+          <div class="spm-controls" aria-hidden="true"></div>
+        </article>
       </div>
     </div>
   </div>
+  <div id="sp-log" hidden></div>
 </div>
 <script src="state-preview.js"></script>
 </body>
